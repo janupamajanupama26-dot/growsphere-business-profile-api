@@ -1,8 +1,14 @@
-﻿import express, {
+﻿
+import express, {
     type Request,
     type Response,
     type NextFunction
 } from "express";
+
+import cors from "cors";
+
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
     getBusinessProfile,
@@ -20,6 +26,19 @@ import type {
 } from "./types.js";
 
 const app = express();
+
+const currentDirectory = dirname(fileURLToPath(import.meta.url));
+const publicDirectory = resolve(currentDirectory, "../public");
+
+// Allow frontend applications on separate domains to access the API
+app.use(cors({
+    origin: true,
+    methods: ["GET", "PUT", "OPTIONS"],
+    allowedHeaders: ["Content-Type"]
+}));
+
+// Serve the website
+app.use(express.static(publicDirectory));
 
 app.use(express.json());
 
@@ -146,3 +165,4 @@ const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, "0.0.0.0", (): void => {
     console.log(`GrowSphere Business Profile API running on port ${PORT}`);
 });
+
